@@ -57,7 +57,7 @@ Google Business Scraper accepts one or more postal codes, converts them to geogr
 ### Installation
 
 ```bash
-git clone https://github.com/your-username/google-business-scraper.git
+git clone https://github.com/aidenaap/google-business-scraper.git
 cd google-business-scraper
 npm install
 ```
