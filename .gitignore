@@ -1,0 +1,8 @@
+.env
+node_modules
+package-lock.json
+.DS_Store
+
+# Your saved leads and edited templates (created automatically on first run)
+backend/leads.json
+backend/templates.json

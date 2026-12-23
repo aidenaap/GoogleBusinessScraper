@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Business Scraper</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header class="header">
+    <div class="header__inner">
+      <div class="header__brand">
+        <div class="header__logo">G</div>
+        <div>
+          <h1 class="header__title">Google Business Scraper</h1>
+          <p class="header__subtitle">Discover businesses that need websites</p>
+        </div>
+      </div>
+      <div class="header__stats" id="headerStats"></div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ============ SCRAPER SECTION ============ -->
+    <section class="card scraper-card">
+      <h2 class="card__heading">
+        <span class="card__icon">&#x1F50D;</span> Find New Leads
+      </h2>
+      <form id="scrapeForm" class="scraper-form">
+        <div class="form-group">
+          <label for="businessType">Business Type</label>
+          <input type="text" id="businessType" placeholder='e.g. "plumber", "roofer", "dentist"' required />
+        </div>
+        <div class="form-group">
+          <label for="city">City</label>
+          <input type="text" id="city" placeholder="Austin" required />
+        </div>
+        <div class="form-group">
+          <label for="state">State</label>
+          <input type="text" id="state" placeholder="TX" maxlength="2" required />
+        </div>
+        <button type="submit" class="btn btn--primary" id="scrapeBtn">
+          <span class="btn__text">Find Leads</span>
+          <span class="btn__loader" hidden></span>
+        </button>
+      </form>
+      <div id="scrapeResult" class="scrape-result" hidden></div>
+    </section>
+
+    <!-- ============ EMAIL TEMPLATES ============ -->
+    <section class="card template-card">
+      <div class="template-header">
+        <h2 class="card__heading" style="margin:0">
+          <span class="card__icon">&#x2709;</span> Email Templates
+          <span id="templateCount" class="lead-count"></span>
+        </h2>
+        <button class="btn btn--primary btn--sm" id="addTemplateBtn">+ New Template</button>
+      </div>
+
+      <div class="template-tabs">
+        <button class="template-tab active" data-category="no-website">No Website</button>
+        <button class="template-tab" data-category="has-website">Has Website</button>
+      </div>
+
+      <div id="templateList" class="template-list">
+        <!-- filled by JS -->
+      </div>
+    </section>
+
+    <!-- ============ FILTERS ============ -->
+    <section class="card filter-card">
+      <h2 class="card__heading">
+        <span class="card__icon">&#x1F3AF;</span> Filter Leads
+      </h2>
+      <div class="filter-bar">
+        <input type="text" id="searchInput" class="filter-input" placeholder="Search by name, city, or niche…" />
+        <select id="statusFilter" class="filter-select">
+          <option value="">All Statuses</option>
+          <option value="New">New</option>
+          <option value="Contacted">Contacted</option>
+          <option value="Meeting Scheduled">Meeting Scheduled</option>
+          <option value="Proposal Sent">Proposal Sent</option>
+          <option value="Won">Won</option>
+          <option value="Lost">Lost</option>
+        </select>
+        <label class="filter-check">
+          <input type="checkbox" id="missingWebsiteFilter" />
+          <span>No Website Only</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ============ LEADS TABLE ============ -->
+    <section class="card table-card">
+      <div class="table-header">
+        <h2 class="card__heading" style="margin:0">
+          <span class="card__icon">&#x1F4CB;</span> Leads
+          <span id="leadCount" class="lead-count"></span>
+        </h2>
+        <button class="btn btn--outline btn--sm" id="exportBtn" title="Export as CSV">
+          &#x2B07; Export CSV
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="leadsTable">
+          <thead>
+            <tr>
+              <th>Business Name</th>
+              <th>Phone</th>
+              <th>Address</th>
+              <th>Website</th>
+              <th>Missing?</th>
+              <th>Niche</th>
+              <th>Status</th>
+              <th>Emailed?</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="leadsBody"></tbody>
+        </table>
+        <div id="emptyState" class="empty-state" hidden>
+          <p>No leads yet. Use the scraper above to find some!</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ EMAIL PREVIEW MODAL ============ -->
+  <div id="emailModal" class="modal-overlay" hidden>
+    <div class="modal">
+      <div class="modal__header">
+        <h3 class="modal__title">&#x2709; Generate Email</h3>
+        <button class="modal__close" id="emailModalClose">&times;</button>
+      </div>
+      <div class="modal__body">
+        <div class="modal__lead-info" id="modalLeadInfo"></div>
+
+        <div class="form-group">
+          <label for="templateSelect">Choose Template</label>
+          <select id="templateSelect" class="filter-select" style="width:100%"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Subject</label>
+          <div class="copy-field">
+            <input type="text" id="emailSubjectPreview" class="email-preview-input" readonly />
+            <button class="btn btn--outline btn--sm copy-btn" data-target="emailSubjectPreview">Copy</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Body</label>
+          <div class="copy-field copy-field--body">
+            <textarea id="emailBodyPreview" class="email-preview-textarea" readonly rows="12"></textarea>
+            <button class="btn btn--outline btn--sm copy-btn" data-target="emailBodyPreview">Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <span class="modal__hint">&#x1F4CB; Copy subject &amp; body, then paste into Outlook</span>
+        <button class="btn btn--primary" id="markEmailSentBtn">Mark as Generated</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TEMPLATE EDITOR MODAL ============ -->
+  <div id="templateEditorModal" class="modal-overlay" hidden>
+    <div class="modal modal--wide">
+      <div class="modal__header">
+        <h3 class="modal__title" id="templateEditorTitle">New Template</h3>
+        <button class="modal__close" id="templateEditorClose">&times;</button>
+      </div>
+      <div class="modal__body">
+        <div class="template-editor-grid">
+          <div class="form-group">
+            <label for="tmplName">Template Name</label>
+            <input type="text" id="tmplName" placeholder="e.g. Cold Intro — No Website" />
+          </div>
+          <div class="form-group">
+            <label for="tmplCategory">Category</label>
+            <select id="tmplCategory" class="filter-select" style="width:100%">
+              <option value="no-website">No Website</option>
+              <option value="has-website">Has Website</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="tmplSubject">Subject Line</label>
+          <input type="text" id="tmplSubject" placeholder="e.g. A website for {{businessName}}?" />
+        </div>
+        <div class="form-group">
+          <label for="tmplBody">Email Body</label>
+          <textarea id="tmplBody" rows="14" placeholder="Write your template here. Use {{businessName}}, {{city}}, {{state}}, {{niche}}, {{phone}}, {{address}}, {{website}} as placeholders."></textarea>
+        </div>
+        <div class="template-vars-hint">
+          <strong>Available variables:</strong>
+          <code>{{businessName}}</code>
+          <code>{{city}}</code>
+          <code>{{state}}</code>
+          <code>{{niche}}</code>
+          <code>{{phone}}</code>
+          <code>{{address}}</code>
+          <code>{{website}}</code>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--outline" id="templateEditorCancel">Cancel</button>
+        <button class="btn btn--primary" id="templateEditorSave">Save Template</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TOAST CONTAINER ============ -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
